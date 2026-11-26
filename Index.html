@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Лёгкий рацион — бесплатный конструктор меню</title>
+<title>Лёгкий рацион — конструктор меню</title>
 <style>
   :root{
     --bg:#f6f8f6; --card:#fff; --text:#1d2b22; --muted:#6b7d72;
@@ -93,7 +93,7 @@
 
   .nav{display:flex;justify-content:space-between;gap:12px;margin-top:26px}
   .btn{border:none;font-family:inherit;font-size:15px;font-weight:600;cursor:pointer;
-    padding:14px 24px;border-radius:12px;transition:all .16s ease}
+    padding:14px 24px;border-radius:12px;transition:all .16s ease; text-align:center}
   .btn-ghost{background:#fff;border:1.5px solid var(--line);color:var(--text)}
   .btn-ghost:hover{border-color:#c8d6cd;background:#fafcfb}
   .btn-primary{background:linear-gradient(135deg,#37b57e,#24835a);color:#fff;
@@ -110,6 +110,15 @@
     font-size:12.5px;font-weight:600;padding:4px 10px;border-radius:999px}
   .tag.red{background:#fdeceb;color:#a93226;border-color:#f5c6c1}
   
+  /* Блок бюджета */
+  .budget-box{background:var(--green-soft);border:1.5px solid #cfe9db;border-radius:16px;padding:16px;margin-bottom:18px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+  .budget-box .left b{font-size:20px;color:var(--green-dark);display:block}
+  .budget-box .left span{font-size:13px;color:var(--muted)}
+  .budget-box .right{text-align:right;font-size:13.5px;font-weight:600}
+  .budget-box .status-ok{color:var(--green-dark)}
+  .budget-box .status-over{color:#c0392b}
+  .budget-box .status-none{color:var(--muted)}
+
   /* Меню */
   .plan{border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-top:14px}
   .plan-day{padding:16px;border-bottom:1px solid var(--line);background:#fbfdfb;font-weight:700;font-size:15px}
@@ -136,6 +145,8 @@
     body:not(.mode-desktop) .card{padding:18px}
     body:not(.mode-desktop) .step-title{font-size:19px}
     body:not(.mode-desktop) .grid{grid-template-columns:1fr 1fr}
+    body:not(.mode-desktop) .btn{width:100%; margin-left:0}
+    body:not(.mode-desktop) .nav{flex-direction:column}
   }
 </style>
 </head>
@@ -145,7 +156,7 @@
     <div class="logo">Л</div>
     <div>
       <h1>Лёгкий рацион</h1>
-      <p>Бесплатный конструктор меню</p>
+      <p>Собери меню на неделю за пару минут</p>
     </div>
     <span class="badge-free">Бесплатно</span>
   </header>
@@ -163,21 +174,9 @@
 
 <script>
 const state = {
-  device: null,
-  step: 0,
-  shops: [],
-  subshops: [],
-  brands: [],
-  budget: "",
-  allergies: [],
-  disease: "",
-  goal: "",
-  meals: "3",
-  cook: "",
-  likes: [],
-  usualFood: "",
-  dislikes: "",
-  seed: 0 
+  device: null, step: 0, shops: [], brands: [],
+  budget: "", allergies: [], disease: "", goal: "",
+  meals: "3", cook: "", likes: [], usualFood: "", dislikes: "", seed: 0 
 };
 
 const SHOPS = [
@@ -238,11 +237,11 @@ function render(){
     document.getElementById('stepPct').textContent = '0%';
     document.getElementById('barFill').style.width = '0%';
     card.innerHTML = `
-      <div class="step-title">С какого устройства ты зашёл?</div>
-      <div class="step-sub">Подстроим интерфейс под экран. Это бесплатно и без регистрации.</div>
+      <div class="step-title">Привет! С какого устройства ты зашёл?</div>
+      <div class="step-sub">Подстроим экран под тебя, чтобы всё было удобно. Без регистрации и оплаты.</div>
       <div class="device-pick">
         <div class="device-card" data-device="desktop"><div class="ico">🖥️</div><b>С компьютера</b><span>Широкий экран</span></div>
-        <div class="device-card" data-device="mobile"><div class="ico">📱</div><b>С телефона</b><span>Компактно</span></div>
+        <div class="device-card" data-device="mobile"><div class="ico">📱</div><b>С телефона</b><span>Компактный вид</span></div>
       </div>`;
     document.querySelectorAll('[data-device]').forEach(el=>{
       el.onclick = ()=>{ state.device = el.dataset.device; render(); };
@@ -257,11 +256,11 @@ function render(){
 
   if(s === 0){
     card.innerHTML = `
-      <div class="step-title">Где покупаешь продукты?</div>
-      <div class="step-sub">Соберём меню из того, что есть на полках. Можно выбрать несколько.</div>
+      <div class="step-title">Где ты обычно закупаешься?</div>
+      <div class="step-sub">Выбери магазины, в которых тебе удобно покупать. Мы подстроим продукты под них.</div>
       <div class="grid">${SHOPS.map(x=>chip(x.name+(x.emo?' '+x.emo:''),state.shops.includes(x.name),`data-shop="${x.name}"`)).join('')}</div>
-      ${state.shops.includes("Здоровье на дом") ? `<div class="hint" style="color:var(--green-dark);font-weight:600">Бренды «Здоровье на дом» появятся на следующем шаге.</div>` : ''}
-      <div class="hint" id="err" style="color:#c0392b;display:none">Выбери хотя бы один магазин</div>
+      ${state.shops.includes("Здоровье на дом") ? `<div class="hint" style="color:var(--green-dark);font-weight:600">Отлично! Бренды «Здоровье на дом» появятся на следующем шаге.</div>` : ''}
+      <div class="hint" id="err" style="color:#c0392b;display:none">Выбери хотя бы один магазин, чтобы продолжить</div>
       ${nav(false, true)}`;
     bindShops();
   }
@@ -269,8 +268,8 @@ function render(){
   if(s === 1){
     if(state.shops.includes("Здоровье на дом")){
       card.innerHTML = `
-        <div class="step-title">Бренды «Здоровье на дом»</div>
-        <div class="step-sub">Специализированное и лечебное питание. Выбери те, что будешь использовать.</div>
+        <div class="step-title">Любимые бренды «Здоровье на дом»</div>
+        <div class="step-sub">Здесь есть лечебное и специализированное питание. Отметь, что обычно берешь.</div>
         <div class="brand-grid">
           ${HEALTH_BRANDS.map(b=>`
             <div class="brand-card ${state.brands.includes(b.id)?'on':''}" data-brand="${b.id}">
@@ -289,17 +288,17 @@ function render(){
 
   if(s === 2){
     card.innerHTML = `
-      <div class="step-title">Бюджет на неделю</div>
-      <div class="step-sub">Примерная сумма на продукты. Сервис бесплатный — это не оплата.</div>
-      <div class="field"><label>Сумма, ₽</label>
+      <div class="step-title">Какой бюджет на неделю?</div>
+      <div class="step-sub">Напиши примерную сумму на продукты. Сам сервис абсолютно бесплатный.</div>
+      <div class="field"><label>Сумма в рублях</label>
         <input class="input" id="budget" type="number" min="0" placeholder="Например, 3500" value="${state.budget}"></div>
       ${nav(true, true)}`;
   }
 
   if(s === 3){
     card.innerHTML = `
-      <div class="step-title">Аллергии</div>
-      <div class="step-sub">Отметь продукты, которые нужно исключить.</div>
+      <div class="step-title">Есть ли аллергии?</div>
+      <div class="step-sub">Отметь то, что точно нельзя. Исключим из меню.</div>
       <div class="grid">${ALLERGIES.map(x=>chip(x,state.allergies.includes(x),`data-allergy="${x}"`)).join('')}</div>
       ${nav(true, true)}`;
     bindAllergies();
@@ -307,18 +306,18 @@ function render(){
 
   if(s === 4){
     card.innerHTML = `
-      <div class="step-title">Заболевание / ограничение</div>
-      <div class="step-sub">Это справочная информация, не заменяет врача.</div>
+      <div class="step-title">Особенности здоровья</div>
+      <div class="step-sub">Учтём ограничения. Это справочная информация, не заменяет визит к врачу.</div>
       <div class="field"><label>Выбери вариант</label>
         <select id="disease">${DISEASES.map(d=>`<option ${state.disease===d?'selected':''}>${d}</option>`).join('')}</select></div>
-      ${state.disease.includes('ФКУ') ? `<div class="warn"><b>ФКУ:</b> Рацион требует строгого ограничения фенилаланина. Меню — только справочное. Согласуй с врачом.</div>` : ''}
+      ${state.disease.includes('ФКУ') ? `<div class="warn"><b>При ФКУ:</b> рацион требует строгого контроля фенилаланина. Наше меню — только для вдохновения, обязательно покажи его своему лечащему врачу.</div>` : ''}
       ${nav(true, true)}`;
   }
 
   if(s === 5){
     card.innerHTML = `
-      <div class="step-title">Цель рациона</div>
-      <div class="step-sub">Что важнее всего?</div>
+      <div class="step-title">Какая цель?</div>
+      <div class="step-sub">Для чего собираем рацион?</div>
       <div class="grid">${GOALS.map(x=>chip(x,state.goal===x,`data-goal="${x}"`)).join('')}</div>
       ${nav(true, true)}`;
     bindSingle('goal','data-goal');
@@ -327,16 +326,16 @@ function render(){
   if(s === 6){
     card.innerHTML = `
       <div class="step-title">Что обычно ешь?</div>
-      <div class="step-sub">Напиши свои привычные блюда или продукты (через запятую). Мы добавим их в меню.</div>
-      <div class="field"><label>Обычная еда</label>
+      <div class="step-sub">Впиши привычные блюда или продукты через запятую, и мы добавим их в план.</div>
+      <div class="field"><label>Твоя привычная еда</label>
         <input class="input" id="usualFood" placeholder="Например: овсянка, куриная грудка, гречка" value="${state.usualFood}"></div>
       ${nav(true, true)}`;
   }
 
   if(s === 7){
     card.innerHTML = `
-      <div class="step-title">Что любишь?</div>
-      <div class="step-sub">Отметь продукты, которые нравятся.</div>
+      <div class="step-title">Что любишь больше всего?</div>
+      <div class="step-sub">Отметь любимые продукты, чтобы меню было вкусным.</div>
       <div class="grid">${LIKES.map(x=>chip(x,state.likes.includes(x),`data-like="${x}"`)).join('')}</div>
       ${nav(true, true)}`;
     bindLikes();
@@ -344,9 +343,9 @@ function render(){
 
   if(s === 8){
     card.innerHTML = `
-      <div class="step-title">Что не любишь / нельзя?</div>
-      <div class="step-sub">Перечисли через запятую.</div>
-      <div class="field"><label>Исключить</label>
+      <div class="step-title">Что не любишь?</div>
+      <div class="step-sub">Перечисли через запятую то, что точно не хочешь видеть в меню.</div>
+      <div class="field"><label>Исключить из меню</label>
         <input class="input" id="dislikes" placeholder="Например: грибы, лук" value="${state.dislikes}"></div>
       ${nav(true, true, 'Собрать рацион')}`;
   }
@@ -363,6 +362,20 @@ function nav(back, next, label='Далее'){
 
 function stripEmo(s){ return s.replace(/\s[\p{Emoji}]+$/u,''); }
 
+// Расчет стоимости
+function calcCost() {
+  let baseCost = 2500; // базовая цена на неделю
+  if (state.shops.includes("ВкусВилл") || state.shops.includes("Азбука вкуса")) baseCost += 1200;
+  if (state.shops.includes("Здоровье на дом") || state.brands.length > 0) baseCost += 1500; // спец. питание дороже
+  if (state.disease.includes('ФКУ')) baseCost += 2000; // безбелковые продукты очень дорогие
+  if (state.goal.includes('Набор массы')) baseCost += 800;
+  
+  // Если блюда из "обычной еды" есть, чуть дешевле
+  if (state.usualFood.trim()) baseCost -= 300;
+
+  return baseCost;
+}
+
 function resultView(){
   const shops = state.shops.map(stripEmo).join(', ') || '—';
   const selectedBrands = HEALTH_BRANDS.filter(b=>state.brands.includes(b.id));
@@ -370,22 +383,47 @@ function resultView(){
   const allergies = state.allergies.length ? state.allergies.map(a=>`<span class="tag red">${stripEmo(a)}</span>`).join('') : '<span class="tag">нет</span>';
   const fku = state.disease.includes('ФКУ');
   const disease = state.disease || 'Не указано';
+  
   const menu = buildMenu(fku, selectedBrands);
+  const cost = calcCost();
+  
+  let budgetHtml = '';
+  if (state.budget) {
+    const diff = state.budget - cost;
+    if (diff >= 0) {
+      budgetHtml = `<div class="budget-box">
+        <div class="left"><b>${cost} ₽</b><span>Примерная стоимость на неделю</span></div>
+        <div class="right status-ok">✅ Вписываешься в бюджет<br><span style="font-weight:400;font-size:12px">(останется ~${diff} ₽)</span></div>
+      </div>`;
+    } else {
+      budgetHtml = `<div class="budget-box" style="background:#fdeceb;border-color:#f5c6c1">
+        <div class="left"><b>${cost} ₽</b><span style="color:#a93226">Примерная стоимость на неделю</span></div>
+        <div class="right status-over">⚠️ Вышли за бюджет на ${Math.abs(diff)} ₽<br><span style="font-weight:400;font-size:12px">Можно заменить дорогие продукты</span></div>
+      </div>`;
+    }
+  } else {
+    budgetHtml = `<div class="budget-box">
+      <div class="left"><b>${cost} ₽</b><span>Примерная стоимость на неделю</span></div>
+      <div class="right status-none">Бюджет не указан</div>
+    </div>`;
+  }
 
   return `
-    <div class="step-title">Твой бесплатный рацион готов 🥗</div>
-    <div class="step-sub">Разное меню на неделю с распределением на Утро, День и Вечер.</div>
+    <div class="step-title">Твой рацион готов! 🥗</div>
+    <div class="step-sub">Ниже — меню на неделю и примерная стоимость продуктов.</div>
+    
+    ${budgetHtml}
+
     <div class="summary">
-      <div class="sum-row"><span class="k">Устройство</span><span class="v">${state.device==='desktop'?'🖥️ Компьютер':'📱 Телефон'}</span></div>
       <div class="sum-row"><span class="k">Магазины</span><span class="v">${shops}</span></div>
       ${brandsInfo}
-      <div class="sum-row"><span class="k">Бюджет</span><span class="v">${state.budget?state.budget+' ₽':'—'}</span></div>
       <div class="sum-row"><span class="k">Аллергии</span><span class="v"><span class="tags">${allergies}</span></span></div>
-      <div class="sum-row"><span class="k">Заболевание</span><span class="v">${disease}</span></div>
+      <div class="sum-row"><span class="k">Здоровье</span><span class="v">${disease}</span></div>
       <div class="sum-row"><span class="k">Цель</span><span class="v">${state.goal||'—'}</span></div>
       <div class="sum-row"><span class="k">Обычная еда</span><span class="v">${state.usualFood||'—'}</span></div>
     </div>
-    ${fku ? `<div class="warn"><b>Важно при ФКУ:</b> меню не рассчитано по фенилаланину. Обратись к специалисту.</div>` : ''}
+    
+    ${fku ? `<div class="warn"><b>Важно при ФКУ:</b> меню не рассчитано по фенилаланину. Обязательно согласуй его со специалистом.</div>` : ''}
     
     <div style="display:flex;gap:10px;margin-top:18px">
       <button class="btn btn-ghost" style="flex:1" data-regenerate>🔄 Сгенерировать другое меню</button>
@@ -399,13 +437,12 @@ function resultView(){
     </div>`;
 }
 
-// Исправленный баг с const -> let
 function buildMenu(fku, brands){
   const days = ['Понедельник','Вторник','Среда','Четверг','Пятница','Суббота','Воскресенье'];
   
   let baseBreakfast = [
     {t:"Овсянка с ягодами", e:"🥣"}, {t:"Омлет с овощами", e:"🍳"}, {t:"Творог с медом", e:"🥛"},
-    {t:"Сырники", e:"🥞"}, {t:"Гречневая каша", e:"🌾"}, {t:"Смузи-боул", e:"🍓"}, {t:"Бутерброд с авокадо", e:"🥑"}
+    {t:"Сырники со сметаной", e:"🥞"}, {t:"Гречневая каша с маслом", e:"🌾"}, {t:"Смузи-боул", e:"🍓"}, {t:"Бутерброд с авокадо", e:"🥑"}
   ];
   let baseLunch = [
     {t:"Куриная грудка с рисом", e:"🍗"}, {t:"Рыба с овощами", e:"🐟"}, {t:"Гречка с котлетой", e:"🍲"},
@@ -472,7 +509,7 @@ function buildMenu(fku, brands){
     let brandNote = "";
     if(fku && brands.length > 0){
       brandNote = `<div class="meal" style="grid-column:1/-1;background:#f4fdf8;border-color:#cfe9db">
-        <b>Спецпродукт</b><div class="dish">Использовать бренд: ${brands[i%brands.length].name}</div>
+        <b>Спецпродукт</b><div class="dish">Использовать: ${brands[i%brands.length].name}</div>
       </div>`;
     }
 
@@ -480,17 +517,17 @@ function buildMenu(fku, brands){
       <div class="plan-day">📅 ${d}
         <div class="meal-group">
           <div class="meal">
-            <b>Утро (Завтрак)</b>
+            <b>Утро</b>
             <span class="food-pic">${b.e}</span>
             <div class="dish">${b.t}</div>
           </div>
           <div class="meal">
-            <b>День (Обед)</b>
+            <b>День</b>
             <span class="food-pic">${l.e}</span>
             <div class="dish">${l.t}</div>
           </div>
           <div class="meal">
-            <b>Вечер (Ужин)</b>
+            <b>Вечер</b>
             <span class="food-pic">${dn.e}</span>
             <div class="dish">${dn.t}</div>
           </div>
